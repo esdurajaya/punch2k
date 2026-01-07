@@ -1,0 +1,175 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Punch 2K</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: #fff;
+  color: #000;
+  font-family: Arial, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  text-align: center;
+  width: 100%;
+}
+
+#scene {
+  position: relative;
+  display: inline-block;
+}
+
+#face,
+#hitEffect {
+  width: 90vw;
+  max-width: 480px;
+  border-radius: 14px;
+}
+
+#hitEffect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+}
+
+button {
+  margin-top: 20px;
+  padding: 14px 30px;
+  font-size: 20px;
+  border: none;
+  border-radius: 10px;
+  background: #e53935;
+  color: white;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(0.95);
+}
+
+#ending {
+  display: none;
+  opacity: 0;
+}
+
+#ending img {
+  width: 90vw;
+  max-width: 480px;
+  border-radius: 14px;
+}
+
+#flash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 999;
+}
+</style>
+</head>
+
+<body>
+
+<div id="flash"></div>
+
+<div class="container">
+
+  <!-- GAME -->
+  <div id="game">
+    <div id="scene">
+      <img id="face" src="assets/1.gif" alt="face">
+      <img id="hitEffect" src="assets/kena-tonjok.png" alt="hit">
+    </div>
+    <br>
+    <button onclick="tonjok()">👊 TONJOK</button>
+  </div>
+
+  <!-- ENDING -->
+  <div id="ending">
+    <img src="assets/menyerah.png" alt="menyerah">
+    <p>Kurang puas? Mau ulangi? atau bayar 2 juta? </p>
+    <button onclick="location.reload()">YA</button>
+  </div>
+
+</div>
+
+<script>
+let totalClick = 0;
+let stage = 1;
+const maxStage = 5;
+const clickPerStage = 5;
+
+function vibrate(ms = 40) {
+  if (navigator.vibrate) navigator.vibrate(ms);
+}
+
+function tonjok() {
+  vibrate(40);
+  totalClick++;
+
+  const face = document.getElementById("face");
+  const hit = document.getElementById("hitEffect");
+
+  /* EFEK TONJOK (TANPA TUMPANG TINDIH) */
+  hit.style.display = "block";
+  face.style.visibility = "hidden";
+
+  setTimeout(() => {
+    hit.style.display = "none";
+    face.style.visibility = "visible";
+  }, 250);
+
+  /* NAIK STAGE */
+  if (totalClick % clickPerStage === 0) {
+    stage++;
+
+    if (stage <= maxStage) {
+      face.src = `assets/${stage}.gif`;
+    } else {
+      /* FINAL SCENE (FIXED 100%) */
+      const flash = document.getElementById("flash");
+      const game = document.getElementById("game");
+      const ending = document.getElementById("ending");
+
+      // FLASH
+      flash.style.opacity = "1";
+      setTimeout(() => flash.style.opacity = "0", 120);
+
+      // FADE OUT GAME
+      game.style.transition = "opacity 0.4s";
+      game.style.opacity = "0";
+
+      // TAMPILKAN ENDING
+      setTimeout(() => {
+        game.style.display = "none";
+
+        ending.style.display = "block";
+        ending.style.opacity = "0";
+        ending.style.transition = "opacity 0.4s";
+
+        setTimeout(() => {
+          ending.style.opacity = "1";
+        }, 50);
+
+      }, 450);
+    }
+  }
+}
+</script>
+
+</body>
+</html>
